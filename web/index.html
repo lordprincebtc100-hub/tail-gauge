@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <title>TailGauge</title
+  ><link rel="stylesheet" href="style.css" />
+  <script type="module" src="app.js"></script>
+  <main>
+    <header>
+      <strong>◩　TailGauge</strong><small>●　Local processing</small>
+    </header>
+    <h1>Check latency percentiles against a service objective.</h1>
+    <article>
+      <form autocomplete="off">
+        <label for="data">Request durations in whole microseconds</label>
+        <p>Paste a JSON array · up to 1 million entries</p>
+        <textarea
+          id="data"
+          required
+          maxlength="32000000"
+          spellcheck="false"
+          placeholder="[1200,3590,7400,52000,90100]"
+        ></textarea>
+        <label
+          >Target (µs)<input
+            type="number"
+            id="parameter"
+            value="50000"
+            min="1"
+            max="2147483647"
+            required
+        /></label>
+        <button>Analyze →</button> <button type="reset">Clear</button>
+      </form>
+      <section>
+        <h2>Report</h2>
+        <output role="status">Waiting for input</output>
+        <dl></dl>
+        <a download="tail-gauge.json" hidden>Download JSON ↓</a>
+      </section>
+    </article>
+    <details>
+      <summary>Method · Three-way rank selection</summary>
+      <p>
+        Partition a private array around its middle element into smaller, equal
+        and larger bands. Recurse only into bands containing requested nearest
+        ranks. Equal values resolve together. Subarrays beyond twice the
+        logarithmic depth budget use numeric sort to bound adversarial work.
+        Typical O(n) for three ranks, O(n log n) worst time assuming comparison
+        sort and O(n) memory. Breaches strictly exceed target. Percentiles apply
+        to raw observations and cannot be averaged across hosts.
+      </p>
+    </details>
+  </main>
+</html>

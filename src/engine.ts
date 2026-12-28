@@ -1,0 +1,63 @@
+export type Observation = number;
+export interface Batch {
+  values: readonly Observation[];
+  parameter?: number;
+}
+function integer(x: unknown): x is number {
+  return typeof x === "number" && Number.isSafeInteger(x) && x >= 0;
+}
+function validRow(v: unknown): v is Observation {
+  return integer(v);
+}
+export function analyze(a: readonly Observation[], k = 50000) {
+  if (!Array.isArray(a) || a.length === 0 || a.length > 1000000)
+    throw new RangeError("Provide 1 to 1,000,000 observations");
+  if (!Number.isSafeInteger(k) || k < 1 || k > 2147483647)
+    throw new RangeError("Parameter must be an integer from 1 to 2147483647");
+  for (let i = 0; i < a.length; i++)
+    if (!validRow(a[i]))
+      throw new TypeError("Invalid observation at index " + i);
+  // Three-way rank selection
+
+  const values = a.slice();
+  const ranks = [50, 95, 99].map((p) => Math.ceil((a.length * p) / 100) - 1);
+  function partition(lo: number, hi: number, depth: number): void {
+    if (lo >= hi || !ranks.some((r) => r >= lo && r <= hi)) return;
+    if (depth === 0) {
+      const ordered = values.slice(lo, hi + 1).sort((x, y) => x - y);
+      ordered.forEach((v, i) => (values[lo + i] = v));
+      return;
+    }
+    const pivot = values[(lo + hi) >> 1]!;
+    let lt = lo,
+      gt = hi,
+      i = lo;
+    while (i <= gt) {
+      const v = values[i]!;
+      if (v < pivot) {
+        values[i++] = values[lt]!;
+        values[lt++] = v;
+      } else if (v > pivot) {
+        values[i] = values[gt]!;
+        values[gt--] = v;
+      } else i++;
+    }
+    partition(lo, lt - 1, depth - 1);
+    partition(gt + 1, hi, depth - 1);
+  }
+  partition(0, a.length - 1, 2 * Math.ceil(Math.log2(a.length)));
+  return {
+    p50: values[ranks[0]!]!,
+    p95: values[ranks[1]!]!,
+    p99: values[ranks[2]!]!,
+    breaches: a.reduce((s, v) => s + Number(v > k), 0),
+  };
+}
+export type Report = ReturnType<typeof analyze>;
+export function run(text: string, parameter?: number): Report {
+  if (text.length > 32000000)
+    throw new RangeError("Input exceeds 32 million characters");
+  const values: unknown = JSON.parse(text);
+  if (!Array.isArray(values)) throw new TypeError("Expected a JSON array");
+  return analyze(values, parameter);
+}
