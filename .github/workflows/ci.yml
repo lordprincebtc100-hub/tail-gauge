@@ -19,6 +19,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm test
+      - run: git diff --exit-code -- index.html app.js worker.js engine.js style.css
       - if: runner.os == 'Linux'
         run: node benchmarks/run.mjs >> "$GITHUB_STEP_SUMMARY"
       - if: runner.os == 'Linux'
