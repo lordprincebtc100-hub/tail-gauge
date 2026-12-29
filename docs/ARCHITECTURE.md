@@ -1,4 +1,4 @@
-# TailGauge architecture
+# Response Time Checker architecture
 
 ## Decision and invariant
 

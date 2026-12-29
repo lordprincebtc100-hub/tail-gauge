@@ -7,18 +7,46 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
   />
-  <title>TailGauge</title
+  <title>Response Time Checker</title
   ><link rel="stylesheet" href="style.css" />
   <script type="module" src="app.js"></script>
   <main>
     <header>
-      <strong>◩　TailGauge</strong><small>●　Local processing</small>
+      <strong>◩　Response Time Checker</strong
+      ><small>●　Local processing</small>
     </header>
-    <h1>Check latency percentiles against a service objective.</h1>
+    <h1>How long do people wait for a reply?</h1>
+    <p>
+      A shop might answer most requests quickly while a few customers wait much
+      longer. This tool shows typical waits, slower waits and how often the
+      service misses your target.
+    </p>
+    <details>
+      <summary>How it works and an example</summary>
+      <p>
+        Enter one waiting time per request in microseconds. There are 1,000
+        microseconds in a millisecond. Imagine lining up the waits from shortest
+        to longest. P50, P95 and P99 show the times by which at least 50%, 95%
+        and 99% of requests finished.
+      </p>
+      <code> [1200,3590,7400,52000,90100] </code>
+      <p>
+        Set the target to 50,000 microseconds (50 milliseconds). Select Analyze.
+      </p>
+      <p>
+        P50 is 7,400 microseconds (7.4 milliseconds). Both P95 and P99 are
+        90,100 because the list has only five entries. Breaches is 2 because the
+        last two waits exceeded the target. A wait exactly on target passes.
+      </p>
+      <p>
+        Use many requests from a typical period before judging service quality.
+        With a short list, one slow reply can determine both upper figures.
+      </p>
+    </details>
     <article>
       <form autocomplete="off">
         <label for="data">Request durations in whole microseconds</label>
-        <p>Paste a JSON array · up to 1 million entries</p>
+        <p>Paste a list like the example below, including the brackets.</p>
         <textarea
           id="data"
           required
@@ -41,7 +69,7 @@
         <h2>Report</h2>
         <output role="status">Waiting for input</output>
         <dl></dl>
-        <a download="tail-gauge.json" hidden>Download JSON ↓</a>
+        <a download="response-time-checker.json" hidden>Download JSON ↓</a>
       </section>
     </article>
     <details>

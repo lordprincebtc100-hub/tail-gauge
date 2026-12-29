@@ -1,4 +1,4 @@
-# Contributing to TailGauge
+# Contributing to Response Time Checker
 
 Use Node 24 and npm ci. Work on a topic branch. Start with a failing case in tests/check.mjs and include the smallest input that demonstrates the issue. Preserve the durationUs contract and document breaking changes.
 

@@ -1,4 +1,4 @@
-# TailGauge security
+# Response Time Checker security
 
 Report issues privately using GitHub Security Advisories under Security → Report a vulnerability when enabled. If disabled, request a private reporting channel in an issue without technical details. Include version, browser, minimal synthetic reproduction, resource usage and expected impact in the private report. Do not send production logs.
 

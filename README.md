@@ -1,8 +1,30 @@
-# TailGauge
+# Response Time Checker
 
-Check latency percentiles against a service objective. This local web application and strict TypeScript library use three-way rank selection. The browser processes each batch in a dedicated worker. No server, API credentials or runtime packages are required.
+[Open the calculator](https://lordprincebtc100-hub.github.io/tail-gauge/) · [Technical design](docs/ARCHITECTURE.md)
 
-## Quickstart
+## How long do people wait for a reply?
+
+A shop might answer most requests quickly while a few customers wait much longer. This tool shows typical waits, slower waits and how often the service misses your target.
+
+## How it works
+
+Enter one waiting time per request in microseconds. There are 1,000 microseconds in a millisecond. Imagine lining up the waits from shortest to longest. P50, P95 and P99 show the times by which at least 50%, 95% and 99% of requests finished.
+
+## Try it in your browser
+
+1. Copy `[1200,3590,7400,52000,90100]` into the box, including the square brackets.
+2. Set the target to 50,000 microseconds (50 milliseconds).
+3. Select **Analyze**. Your browser does the calculation on your device.
+
+**Reading the report** — P50 is 7,400 microseconds (7.4 milliseconds). Both P95 and P99 are 90,100 because the list has only five entries. Breaches is 2 because the last two waits exceeded the target. A wait exactly on target passes.
+
+Use many requests from a typical period before judging service quality. With a short list, one slow reply can determine both upper figures.
+
+Choose **Download JSON** to save a copy of the results as a text file, or **Clear** to start again.
+
+---
+
+## Developer quickstart
 
 Install Node.js 24 and run from the repository root.
 

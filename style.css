@@ -116,3 +116,14 @@ a {
     font-size: 11px;
   }
 }
+
+code {
+  overflow-wrap: anywhere;
+}
+header {
+  flex-wrap: wrap;
+}
+main > p,
+details p {
+  max-width: 78ch;
+}

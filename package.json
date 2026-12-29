@@ -1,5 +1,5 @@
 {
-  "name": "tail-gauge",
+  "name": "response-time-checker",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
