@@ -1,9 +1,9 @@
-import { operationalReport } from "./engine.js";
-export type RequestData = { text: string; parameter: number };
-export type Reply = { report: ReturnType<typeof operationalReport> } | { error: string };
-export function handle({ text, parameter }: RequestData): Reply {
+import { latencyObjectiveReport, operationalReport } from "./engine.js";
+export type RequestData = { text: string; parameter: number; objectivePercent?: string };
+export type Reply = { report: ReturnType<typeof operationalReport> | ReturnType<typeof latencyObjectiveReport> } | { error: string };
+export function handle({ text, parameter, objectivePercent }: RequestData): Reply {
   try {
-    return { report: operationalReport(text, parameter) };
+    return { report: objectivePercent === undefined ? operationalReport(text, parameter) : latencyObjectiveReport(text, parameter, objectivePercent) };
   } catch (e) {
     return {
       error:

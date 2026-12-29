@@ -148,3 +148,10 @@ button {
     gap: 8px;
   }
 }
+
+dl {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+dt, dd {
+  overflow-wrap: anywhere;
+}

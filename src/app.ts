@@ -2,6 +2,7 @@ import type { Reply, RequestData } from "./worker.js";
 const form = document.querySelector("form")!,
   input = document.querySelector("textarea")!,
   parameter = document.querySelector<HTMLInputElement>("#parameter")!,
+  objective = document.querySelector<HTMLInputElement>("#objective")!,
   status = document.querySelector("output")!,
   results = document.querySelector("dl")!,
   download = document.querySelector<HTMLAnchorElement>("a")!;
@@ -47,7 +48,9 @@ form.onsubmit = (e) => {
         status.textContent = data.error;
         return;
       }
-      status.textContent = "Analysis complete";
+      status.textContent = "excessBreaches" in data.report
+        ? (data.report.excessBreaches === 0 ? "Objective met in this sample" : "Objective missed in this sample")
+        : "Analysis complete";
       for (const [key, value] of Object.entries(data.report)) {
         const term = document.createElement("dt"),
           metric = document.createElement("dd");
@@ -62,10 +65,9 @@ form.onsubmit = (e) => {
       );
       download.hidden = false;
     };
-    worker.postMessage({
-      text: input.value,
-      parameter: parameter.valueAsNumber,
-    } satisfies RequestData);
+    const request: RequestData = { text: input.value, parameter: parameter.valueAsNumber };
+    if (objective.value) request.objectivePercent = objective.value;
+    worker.postMessage(request);
   } catch {
     clear();
     status.textContent =

@@ -33,6 +33,26 @@ def check(browser, directory):
                 page.click("a[download]")
             report = json.loads(dl.value.path().read_text())
             assert len(report) == page.locator("dd").count()
+            if page.locator("#objective").count():
+                page.fill("textarea", json.dumps([50] * 99 + [500]))
+                page.fill("#parameter", "50")
+                page.fill("#objective", "99.9")
+                page.click("button:first-of-type")
+                with page.expect_download() as dl:
+                    page.click("a[download]")
+                report = json.loads(dl.value.path().read_text())
+                assert report["p99"] == 50
+                assert report["breaches"] == 1
+                assert report["allowedBreaches"] == 0
+                assert report["excessBreaches"] == 1
+                assert page.locator("output").inner_text() == "Objective missed in this sample"
+                assert len(report) == page.locator("dd").count()
+                page.fill("#objective", "99")
+                page.click("button:first-of-type")
+                with page.expect_download() as dl:
+                    page.click("a[download]")
+                assert json.loads(dl.value.path().read_text())["excessBreaches"] == 0
+                assert page.locator("output").inner_text() == "Objective met in this sample"
         else:
             page.click(".primary")
             assert page.inner_text("[role=alert]")

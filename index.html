@@ -68,13 +68,16 @@
             max="2147483647"
             required
         /></label>
+        <label for="objective">Optional latency objective (% within target)</label>
+        <input id="objective" type="number" min="0" max="100" step="0.01" placeholder="99.9" aria-describedby="objective-note" />
+        <p id="objective-note">For example, enter 99.9 if at least 99.9% of sampled requests should meet the duration target. Leave blank for the original percentile report.</p>
         <button>Analyze →</button> <button type="reset">Clear</button>
       </form>
       <section>
         <h2>Report</h2>
         <output role="status">Waiting for input</output>
         <dl></dl>
-        <p>Breach percentage counts waits strictly above the target. Read the sample count alongside p99. A small sample can hide rare delays.</p>
+        <p>Breach percentage counts waits strictly above the target. Read the sample count alongside p99. A small sample can hide rare delays. If you supply an objective, the report shows the exact allowed, remaining and excess number of breaches and the sample resolution (how much one observation changes the percentage). Results describe only this batch, not long-term compliance or missing requests.</p>
         <a download="response-time-checker.json" hidden>Download JSON ↓</a>
       </section>
     </article>
