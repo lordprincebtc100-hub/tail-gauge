@@ -112,3 +112,7 @@ test("reject decimal and exponent coercion", () => {
   for (const s of ["[1e-400]", "[9007199254740990.1]"])
     assert.throws(() => run(s), /whole numbers/);
 });
+
+test("A breach hidden by p99", () => {
+  assert.deepEqual(analyze([...Array(99).fill(50), 500], 50), { p50: 50, p95: 50, p99: 50, breaches: 1 });
+});

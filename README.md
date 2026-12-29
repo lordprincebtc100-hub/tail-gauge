@@ -24,6 +24,12 @@ Choose **Download JSON** to save a copy of the results as a text file, or **Clea
 
 ---
 
+## A breach hidden by p99
+
+With 99 observations at 50 and one at 500, the nearest-rank p99 is still 50. The breach count flags the one observation above the limit.
+
+[Calculation](src/engine.ts) · [Regression test](tests/check.mjs) · [Related work: Downtime Calculator](https://github.com/lordprincebtc100-hub/outage-atlas) · [Portfolio](https://github.com/lordprincebtc100-hub/data-analysis-portfolio)
+
 ## Developer quickstart
 
 Install Node.js 24 and run from the repository root.
