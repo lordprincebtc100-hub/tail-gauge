@@ -127,3 +127,24 @@ main > p,
 details p {
   max-width: 78ch;
 }
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+[hidden] {
+  display: none !important;
+}
+footer {
+  font-size: 0.9rem;
+  padding: 1rem 0;
+}
+button {
+  min-height: 44px;
+}
+@media (max-width: 480px) {
+  header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

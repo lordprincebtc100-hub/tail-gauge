@@ -57,6 +57,10 @@ export type Report = ReturnType<typeof analyze>;
 export function run(text: string, parameter?: number): Report {
   if (text.length > 32000000)
     throw new RangeError("Input exceeds 32 million characters");
+  // Reject lossy coercions such as 1e-400 becoming zero or a fraction
+  // near MAX_SAFE_INTEGER silently rounding to a whole number.
+  if (/[.eE]/.test(text))
+    throw new TypeError("Use whole numbers without decimals or exponents.");
   const values: unknown = JSON.parse(text);
   if (!Array.isArray(values)) throw new TypeError("Expected a JSON array");
   return analyze(values, parameter);

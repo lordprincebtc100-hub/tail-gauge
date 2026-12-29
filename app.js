@@ -1,7 +1,11 @@
 const form = document.querySelector("form"), input = document.querySelector("textarea"), parameter = document.querySelector("#parameter"), status = document.querySelector("output"), results = document.querySelector("dl"), download = document.querySelector("a");
+document.querySelector("#boot")?.remove();
 let worker;
+let timer;
 function clear() {
+    clearTimeout(timer);
     worker?.terminate();
+    worker = undefined;
     results.replaceChildren();
     status.textContent = "";
     if (download.href)
@@ -15,34 +19,52 @@ form.onsubmit = (e) => {
     e.preventDefault();
     clear();
     status.textContent = "Calculating…";
-    worker = new Worker(new URL("./worker.js", import.meta.url), {
-        type: "module",
-    });
-    worker.onerror = () => {
+    try {
+        const job = new Worker(new URL("./worker.js", import.meta.url), {
+            type: "module",
+        });
+        worker = job;
+        timer = setTimeout(() => {
+            if (job === worker) {
+                clear();
+                status.textContent = "Analysis timed out. Try a smaller list.";
+            }
+        }, 30000);
+        job.onerror = job.onmessageerror = () => {
+            if (job !== worker)
+                return;
+            clear();
+            status.textContent = "Worker unavailable. Check your server settings.";
+        };
+        job.onmessage = ({ data }) => {
+            if (job !== worker)
+                return;
+            clear();
+            if ("error" in data) {
+                status.textContent = data.error;
+                return;
+            }
+            status.textContent = "Analysis complete";
+            for (const [key, value] of Object.entries(data.report)) {
+                const term = document.createElement("dt"), metric = document.createElement("dd");
+                term.textContent = key.replace(/([A-Z])/g, " $1");
+                metric.textContent = value.toLocaleString();
+                results.append(term, metric);
+            }
+            download.href = URL.createObjectURL(new Blob([JSON.stringify(data.report, null, 2)], {
+                type: "application/json",
+            }));
+            download.hidden = false;
+        };
+        worker.postMessage({
+            text: input.value,
+            parameter: parameter.valueAsNumber,
+        });
+    }
+    catch {
         clear();
-        status.textContent = "Worker unavailable. Check your server settings.";
-    };
-    worker.onmessage = ({ data }) => {
-        clear();
-        if ("error" in data) {
-            status.textContent = data.error;
-            return;
-        }
-        status.textContent = "Analysis complete";
-        for (const [key, value] of Object.entries(data.report)) {
-            const term = document.createElement("dt"), metric = document.createElement("dd");
-            term.textContent = key.replace(/([A-Z])/g, " $1");
-            metric.textContent = value.toLocaleString();
-            results.append(term, metric);
-        }
-        download.href = URL.createObjectURL(new Blob([JSON.stringify(data.report, null, 2)], {
-            type: "application/json",
-        }));
-        download.hidden = false;
-    };
-    worker.postMessage({
-        text: input.value,
-        parameter: parameter.valueAsNumber,
-    });
+        status.textContent =
+            "Unable to start the analysis. Check browser support and reload.";
+    }
 };
 export {};

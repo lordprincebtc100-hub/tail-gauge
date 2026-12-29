@@ -7,10 +7,15 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
   />
+  <meta name="referrer" content="no-referrer" />
   <title>Response Time Checker</title
   ><link rel="stylesheet" href="style.css" />
   <script type="module" src="app.js"></script>
   <main>
+    <p id="boot" role="status">
+      Loading the calculator. If this message stays visible, enable JavaScript
+      and reload the page.
+    </p>
     <header>
       <strong>◩　Response Time Checker</strong
       ><small>●　Local processing</small>
@@ -84,5 +89,10 @@
         to raw observations and cannot be averaged across hosts.
       </p>
     </details>
+    <footer>
+      Data is processed in this tab. Use whole numbers and avoid personal
+      identifiers. Downloads stay on your device. Verify results before making
+      decisions.
+    </footer>
   </main>
 </html>

@@ -54,6 +54,7 @@ test("worker integration", async () => {
 test("form lifecycle and download", async () => {
   const nodes = new Map();
   const element = () => ({
+    remove() {},
     replaceChildren() {},
     append() {},
     removeAttribute(key) {
@@ -92,6 +93,22 @@ test("form lifecycle and download", async () => {
   active.onmessage({ data: { error: "Invalid" } });
   assert.equal(nodes.get("output").textContent, "Invalid");
   submit();
+  const old = active;
+  submit();
+  old.onerror();
+  assert.match(nodes.get("output").textContent, /Calculating/);
   active.onerror();
   assert.match(nodes.get("output").textContent, /unavailable/);
+  globalThis.Worker = class {
+    constructor() {
+      throw Error("disabled");
+    }
+  };
+  submit();
+  assert.match(nodes.get("output").textContent, /Unable/);
+});
+
+test("reject decimal and exponent coercion", () => {
+  for (const s of ["[1e-400]", "[9007199254740990.1]"])
+    assert.throws(() => run(s), /whole numbers/);
 });

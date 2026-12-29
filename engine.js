@@ -52,6 +52,10 @@ export function analyze(a, k = 50000) {
 export function run(text, parameter) {
     if (text.length > 32000000)
         throw new RangeError("Input exceeds 32 million characters");
+    // Reject lossy coercions such as 1e-400 becoming zero or a fraction
+    // near MAX_SAFE_INTEGER silently rounding to a whole number.
+    if (/[.eE]/.test(text))
+        throw new TypeError("Use whole numbers without decimals or exponents.");
     const values = JSON.parse(text);
     if (!Array.isArray(values))
         throw new TypeError("Expected a JSON array");
