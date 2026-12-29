@@ -1,9 +1,9 @@
-import { run, type Report } from "./engine.js";
+import { operationalReport } from "./engine.js";
 export type RequestData = { text: string; parameter: number };
-export type Reply = { report: Report } | { error: string };
+export type Reply = { report: ReturnType<typeof operationalReport> } | { error: string };
 export function handle({ text, parameter }: RequestData): Reply {
   try {
-    return { report: run(text, parameter) };
+    return { report: operationalReport(text, parameter) };
   } catch (e) {
     return {
       error:

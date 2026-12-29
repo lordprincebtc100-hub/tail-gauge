@@ -97,3 +97,7 @@ Run `npm run build` and publish only `dist/` on an HTTPS static host with JavaSc
 ## Release and privacy
 
 Use raw samples with consistent units. Never average percentiles across hosts. See the [deployment, data handling and recovery checklist](RELEASE.md).
+
+## Operational report
+
+Breach percentage counts waits strictly above the target. Read the sample count alongside p99. A small sample can hide rare delays. The browser JSON export includes the observation count. The existing run and analyze functions retain their original result shape.

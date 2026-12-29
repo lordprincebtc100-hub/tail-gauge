@@ -48,7 +48,7 @@ form.onsubmit = (e) => {
             for (const [key, value] of Object.entries(data.report)) {
                 const term = document.createElement("dt"), metric = document.createElement("dd");
                 term.textContent = key.replace(/([A-Z])/g, " $1");
-                metric.textContent = value.toLocaleString();
+                metric.textContent = value.toLocaleString(undefined, { maximumSignificantDigits: 16 });
                 results.append(term, metric);
             }
             download.href = URL.createObjectURL(new Blob([JSON.stringify(data.report, null, 2)], {
