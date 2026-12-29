@@ -1,7 +1,7 @@
-import { operationalReport } from "./engine.js";
-export function handle({ text, parameter }) {
+import { latencyObjectiveReport, operationalReport } from "./engine.js";
+export function handle({ text, parameter, objectivePercent }) {
     try {
-        return { report: operationalReport(text, parameter) };
+        return { report: objectivePercent === undefined ? operationalReport(text, parameter) : latencyObjectiveReport(text, parameter, objectivePercent) };
     }
     catch (e) {
         return {

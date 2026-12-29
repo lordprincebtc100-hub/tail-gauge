@@ -77,3 +77,29 @@ export function operationalReport(text: string, parameter: number) {
   const count = values.length;
   return { ...report, observations: count, targetMicroseconds: parameter, breachPercent: 100 * report.breaches / count, withinTarget: count - report.breaches };
 }
+
+/**
+ * Compare the raw observations against a request-based latency SLO.
+ * Target is an exact decimal percentage (0–100, up to two places), not a
+ * percentile rank. The count budget is exact; floating percentages are
+ * descriptive only and are never used for the objective decision.
+ */
+export function latencyObjectiveReport(text: string, parameter: number, objectivePercent: string) {
+  if (typeof objectivePercent !== "string" || !/^(?:100(?:\.0{1,2})?|(?:0|[1-9]\d?)(?:\.\d{1,2})?)$/.test(objectivePercent))
+    throw new RangeError("Objective must be 0 to 100 percent, with up to two decimal places");
+  const [whole = "0", fractional = ""] = objectivePercent.split(".");
+  const basisPoints = Number(whole) * 100 + Number(fractional.padEnd(2, "0"));
+  const report = operationalReport(text, parameter);
+  // observations <= 1 million, product <= 10 billion is an exact integer.
+  const allowedBreaches = Math.floor(report.observations * (10000 - basisPoints) / 10000);
+  return {
+    ...report,
+    objectivePercent: basisPoints / 100,
+    actualWithinTargetPercent: 100 * report.withinTarget / report.observations,
+    minimumWithinTarget: report.observations - allowedBreaches,
+    allowedBreaches,
+    remainingBreaches: Math.max(0, allowedBreaches - report.breaches),
+    excessBreaches: Math.max(0, report.breaches - allowedBreaches),
+    sampleResolutionPercent: 100 / report.observations,
+  };
+}

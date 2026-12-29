@@ -127,3 +127,50 @@ test("operational report includes the decision context", async () => {
   assert.equal(report.breachPercent, 50);
   assert.throws(() => operationalReport("[1e-400]", 1));
 });
+
+test("a good-looking percentile can miss a stricter latency objective", async () => {
+  const { latencyObjectiveReport } = await import("../dist/engine.js");
+  const text = JSON.stringify([...Array(99).fill(50), 500]);
+  const missed = latencyObjectiveReport(text, 50, "99.9");
+  assert.equal(missed.p99, 50);
+  assert.equal(missed.breaches, 1);
+  assert.equal(missed.allowedBreaches, 0);
+  assert.equal(missed.excessBreaches, 1);
+  assert.equal(missed.actualWithinTargetPercent, 99);
+  assert.equal(missed.sampleResolutionPercent, 1);
+  const met = latencyObjectiveReport(text, 50, "99");
+  assert.equal(met.allowedBreaches, 1);
+  assert.equal(met.excessBreaches, 0);
+  assert.equal(met.minimumWithinTarget, 99);
+});
+test("count budget is exact at percent precision and target equality", async () => {
+  const { latencyObjectiveReport } = await import("../dist/engine.js");
+  const text = JSON.stringify(Array(10000).fill(50));
+  const r = latencyObjectiveReport(text, 50, "99.99");
+  assert.equal(r.allowedBreaches, 1);
+  assert.equal(r.remainingBreaches, 1);
+  assert.equal(r.excessBreaches, 0);
+  assert.equal(r.actualWithinTargetPercent, 100);
+  const full = latencyObjectiveReport("[51,51]", 50, "0");
+  assert.equal(full.allowedBreaches, 2);
+  assert.equal(full.minimumWithinTarget, 0);
+  const strict = latencyObjectiveReport("[50,51]", 50, "100");
+  assert.equal(strict.breaches, 1);
+  assert.equal(strict.excessBreaches, 1);
+});
+test("objective validation leaves the old report contract unchanged", async () => {
+  const { latencyObjectiveReport, operationalReport } = await import("../dist/engine.js");
+  for (const bad of ["", "100.01", "99.999", "-1", "1e2", "NaN"])
+    assert.throws(() => latencyObjectiveReport("[50]", 50, bad));
+  for (const bad of ["[]","[1e-400]","[10,-1]"])
+    assert.throws(() => latencyObjectiveReport(bad, 50, "99.9"));
+  assert.equal("objectivePercent" in operationalReport("[50]", 50), false);
+  assert.deepEqual(run("[50]", 50), {p50: 50, p95: 50, p99: 50, breaches: 0});
+});
+test("worker returns objective budget and reports invalid precision", async () => {
+  globalThis.self = globalThis;
+  const { handle } = await import("../dist/worker.js");
+  const r = handle({text:"[50,51]",parameter:50,objectivePercent:"75"});
+  assert.equal(r.report.excessBreaches,1);
+  assert.ok(handle({text:"[50]",parameter:50,objectivePercent:"99.999"}).error);
+});

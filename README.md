@@ -100,4 +100,9 @@ Use raw samples with consistent units. Never average percentiles across hosts. S
 
 ## Operational report
 
-Breach percentage counts waits strictly above the target. Read the sample count alongside p99. A small sample can hide rare delays. The browser JSON export includes the observation count. The existing run and analyze functions retain their original result shape.
+Breach percentage counts waits strictly above the target. Read the sample count alongside p99. A small sample can hide rare delays.
+
+### Optional request-based latency objective
+Enter an objective percentage (0–100%, up to two decimal places) in addition to the latency threshold. The tool reports how many requests must be within the target, the exact allowed/remaining/excess breaches, actual percent meeting target, and sample resolution. For a batch of 99 requests at 50 µs plus one at 500 µs, a threshold of 50 µs and objective of 99.9% produce p99=50, one breach, zero allowed and one excess: the percentile alone looks good but the objective is missed. An objective of 99% permits exactly one breach. The report concerns only observed samples; use raw representative data with consistent units and count missing requests separately. It does not certify continuing service-level performance or contractual compliance.
+
+Node integrations can call `latencyObjectiveReport(text, targetMicroseconds, "99.9")`. The original `run`, `analyze` and `operationalReport` contracts remain unchanged. Exact integer basis-point arithmetic, rather than the rounded descriptive percentage, drives budget decisions. The browser JSON export includes the observation count. The existing run and analyze functions retain their original result shape.
